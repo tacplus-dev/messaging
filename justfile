@@ -25,6 +25,14 @@ gates:
     git status --porcelain >&2
     exit 1
   fi
+  # A stale Cargo.lock (a new floor's generated crates, say) fails here, and
+  # prints the relock it needs: the lock is only resolvable once generated.
+  if ! cargo metadata --locked --format-version 1 > /dev/null; then
+    cargo metadata --format-version 1 > /dev/null
+    echo "gates: Cargo.lock is stale; the relock it needs:" >&2
+    git diff Cargo.lock >&2
+    exit 1
+  fi
   cargo build --locked --all-targets
   cargo test --locked
   echo "gates: ok"
