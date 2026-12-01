@@ -31,6 +31,7 @@ gates:
     cargo metadata --format-version 1 > /dev/null
     echo "gates: Cargo.lock is stale; the relock it needs:" >&2
     git diff Cargo.lock >&2
+    git checkout -- Cargo.lock
     exit 1
   fi
   cargo build --locked --all-targets
