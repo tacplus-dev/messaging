@@ -16,3 +16,6 @@ SeaBeam crate and package names), the runtime base is `gcr.io/distroless/cc-debi
 `s2s_subscribe` no longer grants the upstream's agent service (`scottyagent`, not a tacplus-dev service), and
 comments no longer cite SeaBeam products. The proto is vendored here (`proto/services/messaging.proto`); its
 imports come from github.com/tacplus-dev/registry.
+
+Since 2026-12-02 (#18, the tacplus 2.8 floor), `proto/dependencies.yaml`'s rust section is tacplus v2.8.0's
+`example/proto/dependencies.yaml`: the 2.8 chassis needs its pins (`serde-saphyr` among them).
