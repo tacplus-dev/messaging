@@ -1,0 +1,48 @@
+the local build of messaging 413f23b, the gates full on base a9a6070, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/messaging/runs/20261203T023220Z-issue-26/builds/20261203T023300Z-2573517597.log
+it is waiting for a build slot: all 2 of this looper VM's (LOOPER_VM_BUILDS) are taken: kernel#70 8d6d6b6, looper#18 fbb7536
+[2026-12-03T02:43:01Z] waiting for the local build's verdict: running since 10m
+[2026-12-03T02:53:01Z] waiting for the local build's verdict: running since 20m
+[2026-12-03T03:03:01Z] waiting for the local build's verdict: running since 30m
+it took build slot 2 of 2 after 2347s waiting
+verdict: failure: fail: just gates exited 1: Error: depends: reading "stratum"'s own depends: tacplus.yaml: this project needs tacplus 2.8 or a later 2.x; running 2.6.1; error: recipe `gates` failed with exit code 1
+its log's end (/var/lib/looper-cache/work/messaging/runs/20261203T023220Z-issue-26/builds/20261203T023300Z-2573517597.log has it all):
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 43035bd Merge pull request #25 from tacplus-dev/looper/mr-registry-24
+2026-12-03T03:12:13.036Z	INFO	proto source ready
+2026-12-03T03:12:13.037Z	INFO	loaded registry	{"path": "/root/.tacplus/cache/proto/github.com-tacplus-dev-registry-18221b1b6d49/registry.yaml", "services": 33, "vservices": 5}
+2026-12-03T03:12:13.037Z	INFO	cloning proto source (first run)	{"url": "https://github.com/tacplus-dev/stratum.git", "cache": "/root/.tacplus/cache/proto/github.com-tacplus-dev-stratum-5f4fe598f6de"}
+Cloning into '/root/.tacplus/cache/proto/github.com-tacplus-dev-stratum-5f4fe598f6de'...
+From https://github.com/tacplus-dev/stratum
+ * branch            HEAD       -> FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at a70ab34 Merge pull request #68 from tacplus-dev/looper/mr-stratum-62
+2026-12-03T03:12:13.690Z	INFO	proto source ready
+2026-12-03T03:12:13.690Z	INFO	resolved dependency	{"name": "stratum", "repo": "https://github.com/tacplus-dev/stratum.git", "tag": "latest", "dir": "/root/.tacplus/cache/proto/github.com-tacplus-dev-stratum-5f4fe598f6de/proto"}
+Error: depends: reading "stratum"'s own depends: tacplus.yaml: this project needs tacplus 2.8 or a later 2.x; running 2.6.1
+error: recipe `gates` failed with exit code 1
+[2026-12-03T03:12:14Z] verdict: FAIL: just gates exited 1: Error: depends: reading "stratum"'s own depends: tacplus.yaml: this project needs tacplus 2.8 or a later 2.x; running 2.6.1; error: recipe `gates` failed with exit code 1
+verdict: failure: fail: just gates exited 1: Error: depends: reading "stratum"'s own depends: tacplus.yaml: this project needs tacplus 2.8 or a later 2.x; running 2.6.1; error: recipe `gates` failed with exit code 1
