@@ -1,0 +1,244 @@
+= init
+= thinking_tokens
+= thinking_tokens
+> Bash git status --short && git log --oneline -3 && git diff --stat && /usr/local/bin/repo-looper --repo messaging --issue-text 18 | tail -5
+= task_started
+= task_notification
+<  M Cargo.lock  M PROVENANCE.md  M STATE.md  M proto/dependencies.yaml  M src/main.rs  M tacplus.lock  M tacplus.yaml a9a6070 PROPOSALS.md: the nightly scan's proposals (looper) 69e444a HISTORY.md: #12 (looper) 58fb579 HISTORY.md: #13 (looper)  Cargo.lock              | 629 ++++++++++----------------...
+> Bash git diff -- tacplus.lock tacplus.yaml src/main.rs PROVENANCE.md STATE.md proto/dependencies.yaml
+< diff --git a/PROVENANCE.md b/PROVENANCE.md index 6125bd3..c367d57 100644 --- a/PROVENANCE.md +++ b/PROVENANCE.md @@ -16,3 +16,6 @@ SeaBeam crate and package names), the runtime base is `gcr.io/distroless/cc-debi  `s2s_subscribe` no longer grants the upstream's agent service (`scottyagent`, not a tac...
+Looks complete and consistent with the checkpoint. Committing in two commits (the change, then STATE.md alone) and landing.
+> Bash git add Cargo.lock PROVENANCE.md proto/dependencies.yaml src/main.rs tacplus.lock tacplus.yaml && git commit -q -F - <<'EOF' Move the tacplus floor to 2.8 so the generated crates declare a license (#18)  cargo-deny failed the security job on 22 tacplus-generated chassis crates with no `license` in t...
+< 06f2312 STATE.md: tacplus floor 2.8, generated crates licensed (#18) a688327 Move the tacplus floor to 2.8 so the generated crates declare a license (#18) a9a6070 PROPOSALS.md: the nightly scan's proposals (looper)
+> Bash /usr/local/bin/looper-trace check 2>&1 | tail -5; /usr/local/bin/repo-looper --repo messaging --issue 18 --checkpoint "Done: a688327 tacplus floor 2.8 (pin 2.8.0, deps, relock, main.rs comment, PROVENANCE), 06f2312 STATE.md. Left: --land; after merge confirm no cargo-deny:unlicensed in the build's s...
+= task_started
+= task_notification
+< looper-trace: /var/lib/looper-cache/work/messaging/issues/18 verdict: pass (0 handlers, 0 findings) [2026-12-02T23:30:00Z] checkpoint of #18 (a step) pushed to looper/messaging-18:  9 files changed, 483 insertions(+), 525 deletions(-) pid 3393348
+= thinking_tokens
+= thinking_tokens
+> ToolSearch {"query":"select:Monitor","max_results":1}
+< 
+> Bash until ! kill -0 3393348 2>/dev/null; do sleep 20; done; tail -25 /tmp/land18.log
+= background_tasks_changed
+= task_started
+< Command running in background with ID: bd5yfaht3. Output is being written to: /var/lib/looper-cache/work/messaging/homes/looper-18/tmp/claude-61011/-var-lib-looper-cache-work-messaging-issues-18/4c255fbe-4201-4504-b790-b45ea157b231/tasks/bd5yfaht3.output. You will be notified when it completes. To c...
+> Monitor tail -n +1 -f /tmp/land18.log | grep -E --line-buffered -i "verdict|slot|queue|exit|error|fail|pull|conflict|opened|updated"
+= permission_denied
+< This Bash command contains multiple operations. The following part requires approval: tail -n +1 -f /tmp/land18.log
+> Bash cat /tmp/land18.log | tail -15
+< [2026-12-02T23:30:02Z] the gates full (no gates.yaml) on your commits rebased onto main-green a9a6070, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250)
+I've committed the floor move and the STATE.md update. Now I'm waiting for the land's local build to finish.
+> Bash sleep 600; tail -5 /tmp/land18.log
+< <tool_use_error>Blocked: sleep 600 followed by: tail -5 /tmp/land18.log. To wait for a condition, use Monitor with an until-loop (e.g. `until <check>; do sleep 2; done`). To wait for a command you started, use run_in_background: true. Do not chain shorter sleeps to work around this block.</tool_use_...
+The background waiter (bd5yfaht3) will notify me when the land exits. Until then I'll check the log now and then.
+> Monitor n=0; until ! kill -0 3393348 2>/dev/null; do c=$(wc -l < /tmp/land18.log); if [ "$c" != "$n" ]; then tail -n +$((n+1)) /tmp/land18.log | cut -c1-300; n=$c; fi; sleep 15; done; echo "land exited"
+= permission_denied
+< 'n' was tracked as literal '0' but condition may modify it (||/pipeline/unset/&&-short-circuit) — cannot prove downstream value
+= thinking_tokens
+= thinking_tokens
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-400
+= task_started
+= task_notification
+< [2026-12-02T23:30:02Z] the gates full (no gates.yaml) on your commits rebased onto main-green a9a6070, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250)
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-400; ps -o pid,etime,cmd --ppid 3393348 | head
+= task_started
+= task_notification
+< [2026-12-02T23:30:02Z] the gates full (no gates.yaml) on your commits rebased onto main-green a9a6070, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250)     PID     ELAPSED CMD 1255168       00:00 sleep 1
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -3 /tmp/land18.log | cut -c1-400; date -u
+= task_started
+= task_notification
+< [2026-12-02T23:51:38Z] the gates full (gates.yaml changed) on your commits rebased onto main-green 04d57f9, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Wed Dec  2 23:58:56 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -3 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-02T23:51:38Z] the gates full (gates.yaml changed) on your commits rebased onto main-green 04d57f9, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 00:08:32 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -3 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 00:18:05 UTC 2026
+The land is still building. It restarted twice because main-green moved (now f93f3b8), and I'm still waiting on it.
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 00:27:39 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 00:37:12 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 00:46:44 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 00:56:16 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 01:05:49 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 01:15:21 UTC 2026
+The land's build on f93f3b8 has been running for about an hour with no verdict yet. I'm still waiting.
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 01:24:54 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_updated
+= task_notification
+= background_tasks_changed
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 01:34:29 UTC 2026
+= thinking_tokens
+= thinking_tokens
+The background waiter hit its 2-hour limit and was stopped. The land itself (pid 3393348) is still running, so I'm polling it directly.
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 01:44:03 UTC 2026
+> Bash for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -4 /tmp/land18.log | cut -c1-600; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) Thu Dec  3 01:53:37 UTC 2026
+> Bash ls -lt /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/ 2>&1 | head; ps -o pid,etime,cmd -u looper-18 | grep -v "sleep\|ps -o" | cut -c1-200 | head -20
+< total 76 -rw-r--r-- 1 root      root      11386 Dec  3 01:53 claude.log -rw-r--r-- 1 looper-18 looper-18  1505 Dec  3 01:50 mr-gates.log -rw-r--r-- 1 root      root        205 Dec  2 23:30 builds.log drwxr-xr-x 2 looper-18 looper-18  4096 Dec  2 23:30 builds -rw-r--r-- 1 looper-18 looper-18   222 De...
+> Bash cat /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/mr-gates.log /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds.log; ls -l /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds
+< the local build of messaging 06f2312, the gates full on base a9a6070, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/20261202T233002Z-3075231328.log it is waiting for a build slot: all 2 of this looper VM's (L...
+= thinking_tokens
+= thinking_tokens
+> Bash tail -30 /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/20261202T233002Z-3075231328.log | cut -c1-300
+< still waiting for a build slot: 7448s so far still waiting for a build slot: 7508s so far still waiting for a build slot: 7569s so far still waiting for a build slot: 7629s so far still waiting for a build slot: 7689s so far still waiting for a build slot: 7749s so far still waiting for a build slot...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash grep -rl d42d68f /var/lib/looper-cache/work/messaging/runs/20261202T194420Z-issue-18/builds/ 2>/dev/null | head; ls -lt /var/lib/looper-cache/work/messaging/runs/20261202T194420Z-issue-18/builds/ 2>&1 | head -5; ps -eo pid,etime,user,cmd | grep -i "d42d68f\|messaging" | grep -v grep | cut -c1-200 | ...
+< /var/lib/looper-cache/work/messaging/runs/20261202T194420Z-issue-18/builds/20261202T210152Z-1644913728.taken /var/lib/looper-cache/work/messaging/runs/20261202T194420Z-issue-18/builds/20261202T210152Z-1644913728.log total 192 -rw-r--r-- 1 root      root           2 Dec  2 23:31 20261202T210152Z-1644...
+= thinking_tokens
+= thinking_tokens
+The previous run's build of d42d68f ended at 23:31. I'm reading its verdict, since that commit has the same content as my commits.
+> Bash d=/var/lib/looper-cache/work/messaging/runs/20261202T194420Z-issue-18/builds; cat $d/20261202T210152Z-1644913728.rc; grep -iE "verdict|unlicensed|test result|finding|gate" $d/20261202T210152Z-1644913728.log | cut -c1-250 | tail -25
+< 0 in the queue: 18 repositories ahead of it (mailbox, operator, registry, gateway, pigeon, people, eventbus, blobstore, tenantecho, stratum, fleet-dev, website, llmproxy, opa, deploymentproxy, kernel, cloud, looper) in the queue: 17 repositories ahead of it (operator, registry, gateway, pigeon, peop...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash /usr/local/bin/repo-looper --repo messaging --issue 18 --checkpoint "Done: a688327 tacplus floor 2.8 (pin 2.8.0, deps, relock, main.rs comment, PROVENANCE), 06f2312 STATE.md alone. The same tree (d42d68f, base a9a6070) passed just gates full in the build:2.8.0 image locally at 2026-12-02T23:31Z (20 ...
+= task_started
+= task_notification
+< [2026-12-03T01:54:09Z] checkpoint of #18 (a step) pushed to looper/messaging-18:  10 files changed, 631 insertions(+), 525 deletions(-)
+> Bash L=/var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/20261202T233002Z-3075231328.log; for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -2 /tmp/land18.log | cut -c1-400; grep "in the queue" $L | tail -1 | cut -c1-60; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) in the queue: 16 repositories ahead of it (fleet-seatrials,  ...
+> Bash L=/var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/20261202T233002Z-3075231328.log; for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -2 /tmp/land18.log | cut -c1-400; grep "in the queue" $L | tail -1 | cut -c1-60; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) in the queue: 15 repositories ahead of it (looper, kernel, s ...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash L=/var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/20261202T233002Z-3075231328.log; for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -2 /tmp/land18.log | cut -c1-400; grep "in the queue" $L | tail -1 | cut -c1-60; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) in the queue: 14 repositories ahead of it (looper, gateway,  ...
+> Bash L=/var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/20261202T233002Z-3075231328.log; for i in $(seq 1 38); do kill -0 3393348 2>/dev/null || break; sleep 15; done; tail -2 /tmp/land18.log | cut -c1-400; grep "in the queue" $L | tail -1 | cut -c1-60; date -u
+= task_started
+= task_notification
+< [2026-12-03T00:09:48Z] the gates full (STATE.md matches no gate set) on your commits rebased onto main-green f93f3b8, the last main the rolling check found green: a local build on this looper VM before the merge request open[2026-12-03T02:30:04Z] nothing opened: the build has no verdict (no verdict:...
+= thinking_tokens
+= thinking_tokens
+That land ended with no verdict: no build slot came free within 3h (exit 2). The rule is to `--land` again, so I'm starting a new one. About 45 minutes of this run remain.
+> Bash nohup /usr/local/bin/repo-looper --repo messaging --issue 18 --land > /tmp/land18b.log 2>&1 & echo pid $!
+< pid 2471132
+> Bash for i in $(seq 1 36); do kill -0 2471132 2>/dev/null || break; sleep 15; done; tail -3 /tmp/land18b.log | cut -c1-400; f=$(ls -t /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/*.log | head -1); tail -1 $f | cut -c1-80; date -u
+= task_started
+= task_notification
+< [2026-12-03T02:30:16Z] the gates full (no gates.yaml) on your commits rebased onto main-green a9a6070, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) still waiting for a build slot: 482s so far Thu Dec  3 02:39:17 UTC 2026
+> Bash for i in $(seq 1 36); do kill -0 2471132 2>/dev/null || break; sleep 15; done; tail -2 /tmp/land18b.log | cut -c1-400; f=$(ls -t /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/*.log | head -1); grep "in the queue" $f | tail -1 | cut -c1-60; date -u
+= task_started
+= task_notification
+< [2026-12-03T02:30:16Z] the gates full (no gates.yaml) on your commits rebased onto main-green a9a6070, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) in the queue: 13 repositories ahead of it (looper, eventbus, Thu Dec  3 02:4...
+The new land is 13th in the queue with about 30 minutes left in this run, so it won't finish in time. I'm checkpointing what's left now.
+> Bash /usr/local/bin/repo-looper --repo messaging --issue 18 --checkpoint "Done: a688327 tacplus floor 2.8 (pin 2.8.0 + build:2.8.0 digest, proto/dependencies.yaml rust pins from tacplus v2.8.0, Cargo.lock relocked, main.rs bootstrap comment tacplus#262, PROVENANCE), 06f2312 STATE.md alone; no security-ex...
+< [2026-12-03T02:48:28Z] checkpoint of #18 (a step) pushed to looper/messaging-18:  10 files changed, 655 insertions(+), 525 deletions(-)
+> Bash for i in $(seq 1 36); do kill -0 2471132 2>/dev/null || break; sleep 15; done; tail -2 /tmp/land18b.log | cut -c1-400; f=$(ls -t /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/*.log | head -1); grep "in the queue" $f | tail -1 | cut -c1-60; date -u
+= task_started
+= task_notification
+< [2026-12-03T02:30:16Z] the gates full (no gates.yaml) on your commits rebased onto main-green a9a6070, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) in the queue: 12 repositories ahead of it (eventbus, stratum Thu Dec  3 02:5...
+> Bash for i in $(seq 1 36); do kill -0 2471132 2>/dev/null || break; sleep 15; done; tail -2 /tmp/land18b.log | cut -c1-400; f=$(ls -t /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/*.log | head -1); grep "in the queue" $f | tail -1 | cut -c1-60; date -u
+= task_started
+= task_notification
+< [2026-12-03T02:30:16Z] the gates full (no gates.yaml) on your commits rebased onto main-green a9a6070, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) in the queue: 12 repositories ahead of it (doppelganger, eve Thu Dec  3 03:0...
+= thinking_tokens
+= thinking_tokens
+No merge request is open yet for #18: the build queue on the looper VM never gave my land a slot before this run's time limit. The fix is committed and checkpointed on `looper/messaging-18`.
+
+**What's on the branch:**
+- **a688327** moves the tacplus floor from 2.6 to 2.8. `tacplus.lock` now pins 2.8.0 and its build image by digest. This takes in tacplus-dev/tacplus#368, which makes every generated crate declare `license = "Apache-2.0"` and `publish = false`.
+  - Why 2.8 and not 2.7: 2.6 can no longer generate this service at all (its dependency opa now needs tacplus 2.8).
+  - The commit also takes tacplus v2.8.0's Rust dependency pins into `proto/dependencies.yaml`, relocks `Cargo.lock`, updates a comment in `src/main.rs` for 2.8's bootstrap change (tacplus#262), and adds a note to `PROVENANCE.md`.
+  - No `security-exceptions.yaml` was added; with the licence in place the exceptions aren't needed.
+- **06f2312** updates `STATE.md` on its own.
+
+**Verification so far:**
+- The same tree (the previous run's d42d68f, base a9a6070) passed `just gates` in the pinned 2.8.0 build image on this VM at 2026-12-02 23:31Z: 20 tests, verdict pass.
+- The trace check found no handlers to check and passed.
+- The 22 `cargo-deny:unlicensed` findings are not yet confirmed gone in the real security job; that can only be checked after the merge. The previous run's own cargo-deny check found the licences clean.
+
+**Land attempts:**
+- The first `--land` (started 23:30Z) waited 3 hours for a build slot and ended with no verdict, so it opened nothing.
+- I started a second at 02:30Z. At 03:06Z it still had 12 repositories ahead of it in the queue, so it can't finish before this run stops.
+
+**Left for the next run:**
+1. Run `--land` again until it gets a verdict and opens the merge request.
+2. Once it's merged, confirm the build's security job has no `cargo-deny:unlicensed` finding.
+3. Tag `v0.1.2` on main. Main has taken no features since `v0.1.1` and there are no release branches, so the patch is cut from main.
+4. Comment on the issue and close it.
+
+The remaining advisories (rmcp, tracked in #15; curve25519-dalek; chrono; a yanked pin-project-lite) are on the same versions main already has. This change doesn't introduce them.
+= success: No merge request is open yet for #18: the build queue on the looper VM never gave my land a slot before this run's time limit. The fix is committed and checkpointed on `looper/messaging-18`.
+
+**What's on the branch:**
+- **a688327** moves the tacplus floor from 2.6 to 2.8. `tacplus.lock` now pins 2.8.0 and its build image by digest. This takes in tacplus-dev/tacplus#368, which makes every generated crate declare `license = "Apache-2.0"` and `publish = false`.
+  - Why 2.8 and not 2.7: 2.6 can no longer generate this service at all (its dependency opa now needs tacplus 2.8).
+  - The commit also takes tacplus v2.8.0's Rust dependency pins into `proto/dependencies.yaml`, relocks `Cargo.lock`, updates a comment in `src/main.rs` for 2.8's bootstrap change (tacplus#262), and adds a note to `PROVENANCE.md`.
+  - No `security-exceptions.yaml` was added; with the licence in place the exceptions aren't needed.
+- **06f2312** updates `STATE.md` on its own.
+
+**Verification so far:**
+- The same tree (the previous run's d42d68f, base a9a6070) passed `just gates` in the pinned 2.8.0 build image on this VM at 2026-12-02 23:31Z: 20 tests, verdict pass.
+- The trace check found no handlers to check and passed.
+- The 22 `cargo-deny:unlicensed` findings are not yet confirmed gone in the real security job; that can only be checked after the merge. The previous run's own cargo-deny check found the licences clean.
+
+**Land attempts:**
+- The first `--land` (started 23:30Z) waited 3 hours for a build slot and ended with no verdict, so it opened nothing.
+- I started a second at 02:30Z. At 03:06Z it still had 12 repositories ahead of it in the queue, so it can't finish before this run stops.
+
+**Left for the next run:**
+1. Run `--land` again until it gets a verdict and opens the merge request.
+2. Once it's merged, confirm the build's security job has no `cargo-deny:unlicensed` finding.
+3. Tag `v0.1.2` on main. Main has taken no features since `v0.1.1` and there are no release branches, so the patch is cut from main.
+4. Comment on the issue and close it.
+
+The remaining advisories (rmcp, tracked in #15; curve25519-dalek; chrono; a yanked pin-project-lite) are on the same versions main already has. This change doesn't introduce them.
+= usage: {"claude-opus-5-5":{"inputTokens":84,"outputTokens":11509,"cacheReadInputTokens":1951297,"cacheCreationInputTokens":46302,"webSearchRequests":0,"costUSD":0.9911914000000001,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":1618,"canonicalModel":"claude-opus-5-5","provider":"firstParty","costBasis":"list"}}

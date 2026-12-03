@@ -1,0 +1,5 @@
+the local build of messaging 06f2312, the gates full on base a9a6070, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/messaging/runs/20261202T232848Z-issue-18/builds/20261203T023016Z-1687612984.log
+it is waiting for a build slot: all 2 of this looper VM's (LOOPER_VM_BUILDS) are taken: looper#18 fbb7536, gateway#96 f3167b0
+[2026-12-03T02:40:17Z] waiting for the local build's verdict: running since 10m
+[2026-12-03T02:50:17Z] waiting for the local build's verdict: running since 20m
+[2026-12-03T03:00:17Z] waiting for the local build's verdict: running since 30m
