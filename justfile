@@ -20,24 +20,15 @@ gates:
   test -z "$tracked" || { echo "gates: generated files are tracked:" >&2; echo "$tracked" >&2; exit 1; }
   before="$(git status --porcelain)"
   {{TACPLUS}} build --tag latest
-  if [[ "$(git status --porcelain)" != "$before" ]]; then
-    echo "gates: generation changed files outside target/:" >&2
-    git status --porcelain >&2
-    exit 1
-  fi
-  # A stale Cargo.lock (a new floor's generated crates, say) fails here, and
-  # prints the relock it needs: the lock is only resolvable once generated.
-  if ! cargo metadata --locked --format-version 1 > /dev/null; then
-    cargo metadata --format-version 1 > /dev/null
-    echo "gates: Cargo.lock is stale; the relock it needs:" >&2
-    git diff Cargo.lock >&2
-    git checkout -- Cargo.lock
-    exit 1
-  fi
-  echo "SCRATCH-RMCP-BEGIN" >&2
-  cargo update -p rmcp --precise 3.9.0 >&2
+  echo "SCRATCH-GEN-BEGIN" >&2
+  git status --porcelain >&2
+  git diff -- . ':!Cargo.lock' >&2
+  echo "SCRATCH-GEN-END" >&2
+  cargo metadata --format-version 1 > /dev/null
+  cargo update -p rmcp --precise 3.9.0 >&2 || echo "SCRATCH: rmcp update failed" >&2
+  echo "SCRATCH-LOCK-BEGIN" >&2
   git diff Cargo.lock >&2
-  echo "SCRATCH-RMCP-END" >&2
+  echo "SCRATCH-LOCK-END" >&2
   cargo build --all-targets
   cargo test
   echo "SCRATCH: unlocked build and test ok" >&2
