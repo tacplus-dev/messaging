@@ -147,8 +147,13 @@ impl MessagingHandler for MessagingService {
         // refused as UNAUTHENTICATED when there was no caller or no namespace
         // claim. Nothing to check here; checking again would be a second,
         // divergent copy of a decision the wrapper has already made.
+        //
+        // tenant is (spec.caller_tid), bound the same way to the caller's `tid`
+        // claim, with PERMISSION_DENIED for another tenant's tid or a caller
+        // with none. It is the tenant's tid; namespace is its name.
         let sender = req.sender;
         let namespace = req.namespace;
+        let tenant = req.tenant;
 
         // Deduplicate BEFORE bounding and before publishing. Two identical
         // entries in `recipients` would derive the same delivery_id, so they are
@@ -266,6 +271,11 @@ impl MessagingHandler for MessagingService {
                 // Same fix mailbox already has (mailbox/src/service.rs:396
                 // copies msg.namespace from the delivery on purpose).
                 namespace: namespace.clone(),
+                // tenant is the wrapper-bound tid of the sender's tenant, the
+                // one mailbox routes this delivery's insert by
+                // (tacplus-dev/mailbox#28). Never derived from `namespace`,
+                // which names the tenant rather than identifying it (tacplus#284).
+                tenant: tenant.clone(),
                 ..Default::default()
             };
 
@@ -309,6 +319,7 @@ impl MessagingHandler for MessagingService {
             deliveries = delivery_ids.len(),
             has_ticket = !req.ticket_id.is_empty(),
             namespace = %namespace,
+            tenant = %tenant,
             "message fanned out"
         );
 

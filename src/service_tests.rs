@@ -48,6 +48,12 @@ fn now_secs() -> i64 {
 const TENANT: &str = "/acme/eng";
 const OTHER_TENANT: &str = "/acme/sales";
 
+/// The `tid` claim every fixture token carries: the tid of TENANT's tenant, 8 of
+/// `[0-9a-z]`. Deliberately NOT derivable from TENANT, so a test that finds it
+/// on a delivery proves it came from the claim and not from the namespace.
+const TID: &str = "k3x9q2ab";
+const OTHER_TID: &str = "p7m4c8zd";
+
 // ---------------------------------------------------------------------------
 // The generated seam's two collaborators
 // ---------------------------------------------------------------------------
@@ -177,13 +183,16 @@ impl Harness {
     /// Signed with a throwaway key because `Token::base64()` only exists once a
     /// token has been signed — nothing downstream verifies the signature, so the
     /// key is a means of SERIALISING a token, not of trusting one.
-    fn bearer(subject: &str, namespace: &str, act: Option<&str>) -> String {
+    fn bearer(subject: &str, namespace: &str, tid: Option<&str>, act: Option<&str>) -> String {
         let key = key::keys::generate_ed25519_key().unwrap();
         let mut t = token::token::Token::new();
         t.set_issuer("messaging-tests").unwrap();
         t.set_subject(subject).unwrap();
         t.set_expiration(now_secs() + 3600).unwrap();
         t.set_namespace(namespace).unwrap();
+        if let Some(tid) = tid {
+            t.set_tid(tid).unwrap();
+        }
         if let Some(a) = act {
             t.set_actor(a).unwrap();
         }
@@ -195,10 +204,16 @@ impl Harness {
     /// one — the wrapper reads the principal and the namespace off the metadata,
     /// never off a field.
     fn signed<T>(req: T, subject: &str, namespace: &str) -> tonic::Request<T> {
+        Harness::signed_tid(req, subject, namespace, Some(TID))
+    }
+
+    /// `signed`, with the token's `tid` claim chosen by the test (`None`: a
+    /// token that carries none).
+    fn signed_tid<T>(req: T, subject: &str, namespace: &str, tid: Option<&str>) -> tonic::Request<T> {
         let mut request = tonic::Request::new(req);
         request.metadata_mut().insert(
             "authorization",
-            format!("Bearer {}", Harness::bearer(subject, namespace, None))
+            format!("Bearer {}", Harness::bearer(subject, namespace, tid, None))
                 .parse()
                 .unwrap(),
         );
@@ -521,6 +536,87 @@ async fn unauthenticated_send_is_refused() {
         .await
         .expect_err("no bearer must be refused");
     assert_eq!(err.code(), tonic::Code::Unauthenticated);
+    assert!(h.published().is_empty());
+}
+
+// ---------------------------------------------------------------------------
+// The tenant's tid — (spec.caller_tid), the source of Message.tenant
+// (tacplus-dev/mailbox#28)
+// ---------------------------------------------------------------------------
+
+/// POSITIVE. Every delivery carries the sender's tid, read from its token's
+/// `tid` claim, and never anything derived from the namespace: the sender's
+/// tenant is NAMED `acme`, which is not its tid. mailbox routes each delivery
+/// into its tenant's Stratum by this field.
+#[tokio::test]
+async fn every_delivery_carries_the_senders_tid_not_its_tenant_name() {
+    let h = Harness::start().await;
+
+    // The request names no tenant: the wrapper stamps it from the claim.
+    let req = send_to(&["user:alice", "user:bob"]);
+    assert!(req.tenant.is_empty());
+
+    h.wrapper
+        .send_message(Harness::signed_tid(req, "user:dennis", "/tenants/acme", Some(TID)))
+        .await
+        .expect("a send with no tenant must be stamped from the tid claim");
+
+    let published = h.published();
+    assert_eq!(published.len(), 2);
+    for m in &published {
+        assert_eq!(m.tenant, TID, "delivery to {} lacks the sender's tid", m.recipient);
+        assert_eq!(m.namespace, "/tenants/acme", "namespace still names the tenant");
+    }
+}
+
+/// A request naming the caller's OWN tid is accepted and carried through.
+#[tokio::test]
+async fn matching_tenant_tid_is_accepted() {
+    let h = Harness::start().await;
+    let mut req = send_to(&["user:alice"]);
+    req.tenant = TID.to_string();
+
+    h.wrapper
+        .send_message(Harness::signed(req, "user:dennis", TENANT))
+        .await
+        .expect("the caller's own tid must be accepted");
+    assert_eq!(h.published()[0].tenant, TID);
+}
+
+/// NEGATIVE. A request naming ANOTHER tenant's tid is PERMISSION_DENIED before
+/// the handler runs: a sender cannot put a delivery into another tenant.
+#[tokio::test]
+async fn another_tenants_tid_is_refused() {
+    let h = Harness::start().await;
+    let mut req = send_to(&["user:alice"]);
+    req.tenant = OTHER_TID.to_string();
+
+    let err = h
+        .wrapper
+        .send_message(Harness::signed(req, "user:dennis", TENANT))
+        .await
+        .expect_err("another tenant's tid must be refused");
+    assert_eq!(err.code(), tonic::Code::PermissionDenied);
+    assert!(h.published().is_empty());
+}
+
+/// NEGATIVE. A caller whose token carries no `tid` claim is in no tenant, so
+/// it has no tenant to send into: PERMISSION_DENIED, and nothing is published,
+/// rather than a delivery mailbox could not route.
+#[tokio::test]
+async fn caller_without_a_tid_claim_is_refused() {
+    let h = Harness::start().await;
+    let err = h
+        .wrapper
+        .send_message(Harness::signed_tid(
+            send_to(&["user:alice"]),
+            "user:dennis",
+            TENANT,
+            None,
+        ))
+        .await
+        .expect_err("a caller with no tid claim must be refused");
+    assert_eq!(err.code(), tonic::Code::PermissionDenied);
     assert!(h.published().is_empty());
 }
 

@@ -444,6 +444,20 @@ message Message {
     (spec.store_epoch) = true,
     (spec.query_field) = {op: QUERY_OP_RANGE}
   ];
+
+  // tenant is the TID of the tenant this delivery belongs to (8 of [0-9a-z]),
+  // never its name. `namespace` above names the tenant (`/tenants/<name>`), and
+  // a name is not what a record-plane call is routed by: mailbox holds each
+  // delivery in its tenant's Stratum and routes that insert (`target_tenant`)
+  // by this field (tacplus-dev/mailbox#28). A caller's tid comes only from its
+  // token's `tid` claim, never from its namespace (tacplus#284), and messaging
+  // is the only party that holds the sender's token when the delivery is made.
+  //
+  // Copied from SendMessageRequest.tenant, which the generated wrapper binds to
+  // the sender's `tid` claim. A sender sends only into its own tenant
+  // (SendMessageRequest.namespace is (spec.namespace)), so the sender's tid is
+  // the delivery's tenant.
+  string tenant = 17 [(spec.assert_max_size) = 8];
 }
 
 // ============================================================================
@@ -523,6 +537,22 @@ message SendMessageRequest {
   string namespace = 6 [
     (spec.namespace) = true,
     (spec.assert_max_size) = 256
+  ];
+
+  // tenant is (spec.caller_tid): the sender's tenant's tid, the source of
+  // Message.tenant. The generated wrapper reads the caller's token's `tid`
+  // claim and
+  //   - stamps it when this field is empty,
+  //   - accepts it when it matches,
+  //   - REFUSES with PERMISSION_DENIED when it names another tenant's tid, or
+  //     when the caller's token carries no `tid` claim at all.
+  // So a delivery's tenant is always the sender's verified one, never a value
+  // the client chose, and never derived from the namespace (a tenant's name).
+  // Not assert_required: the request is validated before the wrapper binds the
+  // field, so a client must be free to leave it empty.
+  string tenant = 7 [
+    (spec.caller_tid) = true,
+    (spec.assert_max_size) = 8
   ];
 }
 
