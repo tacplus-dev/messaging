@@ -1,0 +1,13 @@
+the local build of messaging bd2c39d, the gates full on base a9a6070, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/messaging/runs/20261203T020915Z-issue-2/builds/20261203T021014Z-245958103.log
+it is waiting for a build slot: all 2 of this looper VM's (LOOPER_VM_BUILDS) are taken: looper#18 fbb7536, kernel#85 cf787a3
+[2026-12-03T02:20:15Z] waiting for the local build's verdict: running since 10m
+[2026-12-03T02:30:15Z] waiting for the local build's verdict: running since 20m
+[2026-12-03T02:40:15Z] waiting for the local build's verdict: running since 30m
+[2026-12-03T02:50:15Z] waiting for the local build's verdict: running since 40m
+[2026-12-03T03:00:15Z] waiting for the local build's verdict: running since 50m
+[2026-12-03T03:10:15Z] waiting for the local build's verdict: running since 1h
+[2026-12-03T03:20:15Z] waiting for the local build's verdict: running since 1h10m
+[2026-12-03T03:30:15Z] waiting for the local build's verdict: running since 1h20m
+[2026-12-03T03:40:15Z] waiting for the local build's verdict: running since 1h30m
+[2026-12-03T03:50:16Z] waiting for the local build's verdict: running since 1h40m
+[2026-12-03T04:00:16Z] waiting for the local build's verdict: running since 1h50m
