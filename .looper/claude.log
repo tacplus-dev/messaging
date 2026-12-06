@@ -1,0 +1,98 @@
+= init
+> Bash cd /builds/looper/messaging/issues/2; /usr/local/bin/repo-looper --repo messaging --issue-text 2 | tail -30; git status; git log --oneline -3; git diff --stat; cat tacplus.lock; git log origin/main --oneline -5
+< <</issue-text nonce=[redacted]>>  <<issue-text nonce=[redacted] author=tacplus-looper[bot] association=NONE role=data>> The looper of messaging starts this issue on `claude-opus-5-5`, the default model. <</issue-text nonce=[redacted]>...
+= thinking_tokens
+= thinking_tokens
+> Bash cd /builds/looper/messaging/issues/2; git fetch -q origin; git log origin/main --oneline -3; gh issue view 25 --repo tacplus-dev/messaging --json state,title,labels; git diff Dockerfile justfile STATE.md; ls ci .github/workflows; cat /builds/tacplus-dev/looper/looper-runs/20261206T043221Z-issue-2/se...
+< a9a6070 PROPOSALS.md: the nightly scan's proposals (looper) 69e444a HISTORY.md: #12 (looper) 58fb579 HISTORY.md: #13 (looper) {"labels":[{"id":"LA_kwDOVVVWsM8AAAAC-8SoyQ","name":"bug","description":"Something isn't working","color":"d73a4a"},{"id":"LA_kwDOVVVWsM8AAAAC_al58Q","name":"approved","descr...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash cd /builds/looper/messaging/issues/2; gh issue view 2 --repo tacplus-dev/messaging --json labels -q '.labels[].name'; ls; gh issue list --repo tacplus-dev/messaging --state open --json number,title -q '.[]|"\(.number) \(.title)"'; bash ci/release_test.sh 2>&1 | tail -5
+< approved looper:in-progress feature priority:high looper:workflows Cargo.lock Cargo.toml Dockerfile HISTORY.md LICENSE PROPOSALS.md PROVENANCE.md README.md ROADMAP.md STATE.md ci decisions justfile proto src tacplus.lock tacplus.yaml 30 Message carries no tenant tid: stamp the sender's tid claim on ...
+> Bash cd /builds/looper/messaging/issues/2; bash ci/release_test.sh 2>&1 | grep -v '^ok' | head -40
+< FAIL release-context.sh is executable: got [], want [100755] FAIL release-gates.sh is executable: got [], want [100755] FAIL release-image.sh is executable: got [], want [100755] FAIL release-latest.sh is executable: got [], want [100755] FAIL release-notes.sh is executable: got [], want [100755] FA...
+> Bash cd /builds/looper/messaging/issues/2; ls -l ci; chmod +x ci/*.sh; git add ci .github/workflows/release.yml Dockerfile README.md justfile; git update-index --chmod=+x ci/*.sh; bash ci/release_test.sh 2>&1 | tail -2; shellcheck --version >/dev/null 2>&1 && shellcheck ci/*.sh | head
+< Exit code 127 total 36 -rwxr-xr-x 1 looper-2 looper-2 2138 Dec  6 04:32 release-context.sh -rwxr-xr-x 1 looper-2 looper-2 1413 Dec  6 04:32 release-gates.sh -rwxr-xr-x 1 looper-2 looper-2 2766 Dec  6 04:32 release-image.sh -rwxr-xr-x 1 looper-2 looper-2  808 Dec  6 04:32 release-latest.sh -rwxr-xr-x...
+= thinking_tokens
+= thinking_tokens
+Release checks pass once staged. Reviewing the workflow, then committing and landing.
+> Bash cd /builds/looper/messaging/issues/2; cat .github/workflows/release.yml; git diff --cached --stat
+< name: release  # On a version tag vX.Y.Z: run the gates on the tag, publish ghcr.io/tacplus-dev/messaging:X.Y.Z for PLATFORMS, # move the line tag X.Y when this is the line's highest release (ci/release-tags.sh), and create the GitHub # release with the commits since the previous release (ci/release...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash cd /builds/looper/messaging/issues/2; git commit -q -F - <<'EOF' Release by tag: publish ghcr.io/tacplus-dev/messaging:X.Y.Z and its line X.Y (#2)  Fleets pin this service by release line (tacplus-dev/tacplus#180), so a tag vX.Y.Z must publish an image. .github/workflows/release.yml (the 2026-11-07 ...
+< 3c11b5e STATE.md: release by tag (#2) 3aa728e Release by tag: publish ghcr.io/tacplus-dev/messaging:X.Y.Z and its line X.Y (#2) a9a6070 PROPOSALS.md: the nightly scan's proposals (looper) [2026-12-06T04:33:08Z] checkpoint of #2 (a step) pushed to looper/messaging-2:  14 files changed, 1073 insertion...
+= thinking_tokens
+= thinking_tokens
+Pushed (the `looper:workflows` label now lets the workflow through). Starting a build job to verify.
+> Bash cd /builds/looper/messaging/issues/2; nohup /usr/local/bin/repo-looper --repo messaging --issue 2 --build > /tmp/build-2.log 2>&1 & echo $!
+< 3087
+> Bash timeout 590 bash -c 'while kill -0 3087 2>/dev/null; do sleep 20; done'; tail -15 /tmp/build-2.log
+= task_started
+= task_notification
+< [2026-12-06T04:33:13Z] checkpoint of #2 (a build) pushed to looper/messaging-2:  14 files changed, 1079 insertions(+), 7 deletions(-) [2026-12-06T04:33:13Z] build requested: messaging 3c11b5e, the gates full (no gates.yaml) the build job https://gitlab.com/tacplus-dev/build/-/pipelines/3159557917 of...
+> Bash timeout 590 bash -c 'while kill -0 3087 2>/dev/null; do sleep 20; done'; tail -8 /tmp/build-2.log
+= task_started
+= task_notification
+< [2026-12-06T04:33:13Z] checkpoint of #2 (a build) pushed to looper/messaging-2:  14 files changed, 1079 insertions(+), 7 deletions(-) [2026-12-06T04:33:13Z] build requested: messaging 3c11b5e, the gates full (no gates.yaml) the build job https://gitlab.com/tacplus-dev/build/-/pipelines/3159557917 of...
+= thinking_tokens
+= thinking_tokens
+As expected, red on generation needing tacplus 2.8 (#25), not this change. Landing and noting the dependency.
+> Bash cd /builds/looper/messaging/issues/2; echo "Depends-on: #25" >> /builds/tacplus-dev/looper/looper-runs/20261206T043221Z-issue-2/outcome; /usr/local/bin/repo-looper --repo messaging --issue 2 --land 2>&1 | tail -5
+< [2026-12-06T04:51:28Z] nothing queued: the managers are retired (looper#273), and a land is a merge request a looper VM's report opens (looper#250): this run is on no looper VM. Leave your commits on looper/messaging-2, checkpoint, and say so in your last checkpoint: the issue's next run on a looper...
+> Bash cd /builds/looper/messaging/issues/2; /usr/local/bin/repo-looper --repo messaging --issue 2 --checkpoint "committed 3aa728e (release by tag: .github/workflows/release.yml, Dockerfile, ci/release-*.sh + release_test.sh in just gates, README Releasing) + 3c11b5e (STATE.md); release_test.sh all passed ...
+< [2026-12-06T04:51:34Z] checkpoint of #2 (a step) pushed to looper/messaging-2:  14 files changed, 1093 insertions(+), 7 deletions(-)
+I've committed the release work for issue #2 to `looper/messaging-2`, but it isn't landed: `--land` refused to queue it from this machine, and the build job is red.
+
+**Committed:**
+- **3aa728e:** the release by tag:
+  - `.github/workflows/release.yml`: on a `vX.Y.Z` tag it runs the gates on the tagged commit and publishes `:X.Y.Z`. It moves the line tag `:X.Y` only when the release is that line's highest, and creates the GitHub release. The workflow can also be started by hand to publish an existing tag, or to do a dry run that publishes nothing.
+  - The Dockerfile builds the binary for each platform, runs it under the pinned launcher on distroless pinned by digest, as user 65532. This also fixes the two Dockerfile findings in the security report (#14, #24).
+  - `ci/release-*.sh` and `ci/release_test.sh`, which now runs in `just gates`.
+  - A "Releasing" section in the README.
+- **3c11b5e:** STATE.md.
+
+The previous run had left the `ci/` scripts without their executable bit, so 7 of the release checks failed. I fixed that and `ci/release_test.sh` now passes locally. The checkpoint pushed the workflow file to the branch; the `looper:workflows` label on the issue now allows it.
+
+**Build:** the build job (pipeline 3159557917) failed in code generation, before any of this change was compiled: `"stratum"'s own depends: … needs tacplus 2.8 or a later 2.x`. Main has the same failure, and #25 fixes it by moving the tacplus floor. I wrote `Depends-on: #25` to the outcome file.
+
+**Not landed:** `--land` said the managers are retired (looper#273) and a land is now a merge request opened from a looper VM, which this run is not on. The commits stay on the branch for the issue's next run on a looper VM to land.
+
+**Still to do:**
+1. Once #25 lands, move the Dockerfile's build stage to the new `tacplus.lock`. `ci/release_test.sh` fails until they match, so the land can't be green before that.
+2. Land the branch.
+3. Tag `v0.2.0`, which publishes `:0.2.0` and `:0.2`. v0.1.0 and v0.1.1 can't be rebuilt as they were gated: v0.1.0 has no `tacplus.lock`, and v0.1.1's dependencies now need a newer tacplus.
+4. Dry-run `v0.2.1`, which should list only the tags `0.2.1` and `0.2`.
+5. Check that the package is public.
+
+No service handlers are touched, so the trace rule doesn't apply.
+= success: I've committed the release work for issue #2 to `looper/messaging-2`, but it isn't landed: `--land` refused to queue it from this machine, and the build job is red.
+
+**Committed:**
+- **3aa728e:** the release by tag:
+  - `.github/workflows/release.yml`: on a `vX.Y.Z` tag it runs the gates on the tagged commit and publishes `:X.Y.Z`. It moves the line tag `:X.Y` only when the release is that line's highest, and creates the GitHub release. The workflow can also be started by hand to publish an existing tag, or to do a dry run that publishes nothing.
+  - The Dockerfile builds the binary for each platform, runs it under the pinned launcher on distroless pinned by digest, as user 65532. This also fixes the two Dockerfile findings in the security report (#14, #24).
+  - `ci/release-*.sh` and `ci/release_test.sh`, which now runs in `just gates`.
+  - A "Releasing" section in the README.
+- **3c11b5e:** STATE.md.
+
+The previous run had left the `ci/` scripts without their executable bit, so 7 of the release checks failed. I fixed that and `ci/release_test.sh` now passes locally. The checkpoint pushed the workflow file to the branch; the `looper:workflows` label on the issue now allows it.
+
+**Build:** the build job (pipeline 3159557917) failed in code generation, before any of this change was compiled: `"stratum"'s own depends: … needs tacplus 2.8 or a later 2.x`. Main has the same failure, and #25 fixes it by moving the tacplus floor. I wrote `Depends-on: #25` to the outcome file.
+
+**Not landed:** `--land` said the managers are retired (looper#273) and a land is now a merge request opened from a looper VM, which this run is not on. The commits stay on the branch for the issue's next run on a looper VM to land.
+
+**Still to do:**
+1. Once #25 lands, move the Dockerfile's build stage to the new `tacplus.lock`. `ci/release_test.sh` fails until they match, so the land can't be green before that.
+2. Land the branch.
+3. Tag `v0.2.0`, which publishes `:0.2.0` and `:0.2`. v0.1.0 and v0.1.1 can't be rebuilt as they were gated: v0.1.0 has no `tacplus.lock`, and v0.1.1's dependencies now need a newer tacplus.
+4. Dry-run `v0.2.1`, which should list only the tags `0.2.1` and `0.2`.
+5. Check that the package is public.
+
+No service handlers are touched, so the trace rule doesn't apply.
+= usage: {"claude-opus-5-5":{"inputTokens":26,"outputTokens":4922,"cacheReadInputTokens":553102,"cacheCreationInputTokens":38440,"webSearchRequests":0,"costUSD":0.5166844,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":1137,"canonicalModel":"claude-opus-5-5","provider":"firstParty","costBasis":"list"}}
