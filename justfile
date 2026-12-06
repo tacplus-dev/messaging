@@ -12,7 +12,8 @@ generate:
 
 # What every change (ports, releases) must pass: regenerate with the floor's
 # compiler (generated code lives only in target/, so generation touching any
-# file git sees is a failure), then build and test.
+# file git sees is a failure), then build and test, and test the release
+# scripts and the Dockerfile's pins (ci/release_test.sh).
 gates:
   #!/usr/bin/env bash
   set -euo pipefail
@@ -27,4 +28,5 @@ gates:
   fi
   cargo build --locked --all-targets
   cargo test --locked
+  ci/release_test.sh
   echo "gates: ok"
